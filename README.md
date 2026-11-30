@@ -62,7 +62,7 @@ implement its outbound ports.
 <p align="center">
   <img src="docs/diagrams/financial-architecture-bookkeeping.svg" alt="Bookkeeping architecture">
   <br>
-  <sub>Figure 2. Bookkeeping hexagon: the console adapter, the ports, the event store and notices, and the event publication.</sub>
+  <sub>Figure 2. Bookkeeping hexagon: the console adapter, the application and domain layers, the event store and notices.</sub>
 </p>
 
 <p align="center">
@@ -132,7 +132,7 @@ topic and adjusts both balances through the `BalanceAdjusting` port.
 <p align="center">
   <img src="docs/diagrams/financial-events.svg" alt="Financial domain events">
   <br>
-  <sub>Figure 6. EventStorming view: the command, the domain event, the policy, the failure replay and the read model.</sub>
+  <sub>Figure 6. EventStorming view: the command, the aggregate, the domain event, and the account policy and command that react to it.</sub>
 </p>
 
 ### Data model
@@ -145,12 +145,12 @@ Each context owns one PostgreSQL schema, and no foreign key crosses them, as Fig
   <sub>Figure 7. Data model: the event store of bookkeeping, and the balances, adjustments and troubleshooting of account.</sub>
 </p>
 
-Sources: [financial-domain.html](docs/diagrams/financial-domain.html),
-[financial-architecture-bookkeeping.html](docs/diagrams/financial-architecture-bookkeeping.html),
-[financial-architecture-account.html](docs/diagrams/financial-architecture-account.html),
-[financial-infrastructure.html](docs/diagrams/financial-infrastructure.html),
-[financial-flow.html](docs/diagrams/financial-flow.html),
-[financial-events.html](docs/diagrams/financial-events.html),
+Sources: [financial-domain.toml](docs/diagrams/financial-domain.toml),
+[financial-architecture-bookkeeping.toml](docs/diagrams/financial-architecture-bookkeeping.toml),
+[financial-architecture-account.toml](docs/diagrams/financial-architecture-account.toml),
+[financial-infrastructure.toml](docs/diagrams/financial-infrastructure.toml),
+[financial-flow.toml](docs/diagrams/financial-flow.toml),
+[financial-events.toml](docs/diagrams/financial-events.toml),
 [financial-data-model.html](docs/diagrams/financial-data-model.html).
 
 ### Use cases

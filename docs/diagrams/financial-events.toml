@@ -1,0 +1,45 @@
+# financial domain events (EventStorming): the bookkeeping command that raises TransactionRegistered on the Transaction
+# aggregate, the account policy and command that react to it and the hot spot where a failed reaction is kept; then
+# the account commands that raise no event: the failure replay and the balance query with its read model.
+# Build: python3 ~/.claude/skills/arch-diagrams/scripts/build.py docs/diagrams/financial-events.toml
+
+[diagram]
+name = "financial-events"
+layout = "events"
+theme = "default"
+title = "Financial domain events"
+eyebrow = "financial · domain events"
+description = """EventStorming view: the bookkeeping command that raises TransactionRegistered on the event-sourced \
+Transaction aggregate, the account policy and command that adjust both balances when it arrives, and the failed \
+reactions kept in account.troubleshoot; under it, the account commands that replay those failures and read the \
+balances, apart from the write side."""
+
+[events]
+own = "bookkeeping"
+other = "account"
+other_external = false
+columns = ["actor", "command", "aggregate", "event", "policy", "reaction", "hotspot"]
+delivery_legend = "Event delivered to account, at least once"
+
+[[flows]]
+actor = "Developer"
+command = ["Register transaction", "RegisterFinancialTransaction"]
+aggregate = "Transaction"
+event = ["Transaction registered", "TransactionRegistered"]
+policy = "Adjust balances"
+reaction = ["Adjust balance", "AdjustBalance"]
+hotspot = ["Failed reaction", "account.troubleshoot"]
+
+[[sections]]
+own = "account"
+columns = ["actor", "command", "read_model", "hotspot"]
+
+[[sections.flows]]
+actor = "Developer"
+command = ["Solve failures", "SolveFailures"]
+hotspot = ["Failed reactions", "Replays the policy"]
+
+[[sections.flows]]
+actor = "Developer"
+command = ["Show balance", "ShowBalance"]
+read_model = ["Balances", "account.balances"]

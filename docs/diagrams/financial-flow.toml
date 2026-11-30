@@ -1,0 +1,71 @@
+# financial communication: a developer registers a transaction from the console; bookkeeping appends the event to its
+# event store, Debezium (Kafka Connect) reads the WAL into a Kafka topic, and account's Kafka Streams policy reads it
+# back into the same application, which adjusts the balances in PostgreSQL.
+# Build: python3 ~/.claude/skills/arch-diagrams/scripts/build.py docs/diagrams/financial-flow.toml
+
+[diagram]
+name = "financial-flow"
+layout = "flow"
+theme = "default"
+title = "Financial communication"
+eyebrow = "financial · communication"
+description = """One registered transaction through the financial application: a developer runs the console command, \
+bookkeeping appends TransactionRegistered to its event store in PostgreSQL, Debezium on Kafka Connect reads the \
+write-ahead log and publishes the event to Kafka, and account's Kafka Streams policy consumes it to adjust the \
+balances."""
+
+[focal]
+name = "financial"
+kind = "service"
+subtitle = "One application, two bounded contexts"
+groups = [
+  ["Bookkeeping", "Register transaction"],
+  ["Account", "Adjust, show balances"],
+  ["Troubleshoot", "Solve failures"],
+  ["Platform", "Topics, connector, streams"],
+]
+
+[[callers]]
+name = "Developer"
+kind = "cli"
+note = ["make, compose exec"]
+ask = "Registers transaction"
+response = "Logged notice"
+
+[[dependencies]]
+name = "No dependency call"
+note = "Standalone application"
+placeholder = true
+
+[store]
+name = "PostgreSQL"
+tech = "postgresql"
+note = ["Event store, balances,", "wal_level=logical"]
+kind = "database"
+write = "Appends event"
+commit = "Commit"
+on_event = "Adjusts balances"
+
+[[chain.nodes]]
+name = "Kafka Connect"
+tech = "kafka connect"
+note = "Debezium, pgoutput"
+kind = "container"
+hop = "Reads the WAL"
+
+[[chain.nodes]]
+name = "Kafka"
+tech = "kafka"
+note = ["transaction-registered,", "Avro"]
+kind = "broker"
+hop = "Publishes"
+
+[[deliveries]]
+to = "financial"
+post = "Streams to account"
+ack = "Commits offset"
+events = ["TransactionRegistered"]
+pill_kind = "domain event"
+
+[legend]
+card = "Caller or platform"

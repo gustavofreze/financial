@@ -1,0 +1,58 @@
+# financial, account architecture (ports and adapters, hexagonal style): the drivers and their adapters on the driving
+# side, the account hexagon with its application and domain layers, the driven adapters and their infrastructure on
+# the driven side, and the query slice (CQRS) under them. Class names are the adapters'; the port each one calls or
+# implements is its second line.
+# Build: python3 ~/.claude/skills/arch-diagrams/scripts/build.py docs/diagrams/financial-architecture-account.toml
+
+[diagram]
+name = "financial-architecture-account"
+layout = "hexagonal"
+theme = "default"
+title = "Account architecture"
+eyebrow = "financial · account architecture"
+description = """The account bounded context as ports and adapters: Kafka drives the AdjustBalancePolicy stream \
+adapter and a developer drives the SolveFailures console, both through inbound ports of the application; the \
+application reaches PostgreSQL and the logger through its outbound ports; balances are read apart, by the query \
+slice."""
+
+[hexagon]
+name = "account"
+application = ["Commands, handlers, ports"]
+domain = ["AccountBalance", "aggregate"]
+
+[[driving]]
+driver = { name = "Kafka", tech = "kafka", kind = "broker", note = ["transaction-registered", "topic"] }
+adapter = { name = "Stream adapter", kind = "adapter", note = ["AdjustBalancePolicy", "calls BalanceAdjusting"] }
+transport = "async"
+
+[[driving]]
+driver = { name = "Developer", kind = "cli", note = ["make solve-failures", "compose exec"] }
+adapter = { name = "Console adapter", kind = "adapter", note = ["SolveFailuresConsole", "calls FailuresSolving"] }
+
+[[driven]]
+adapter = { name = "Repository", kind = "adapter", note = ["DatabaseAccountBalances", "AccountBalances port"] }
+infrastructure = { name = "PostgreSQL", tech = "postgresql", kind = "database", note = ["balances, adjustments,", "troubleshoot"] }
+
+[[driven]]
+adapter = { name = "Troubleshooting", kind = "adapter", note = ["DatabasePolicyFailures", "PolicyFailures port"] }
+infrastructure = "PostgreSQL"
+
+[[driven]]
+adapter = { name = "Notices", kind = "adapter", note = ["LoggedSolvingNotices", "SolvingNotices port"] }
+infrastructure = { name = "Logger", kind = "log", note = ["Slf4j", "stdout"] }
+
+[[section]]
+name = "query"
+cards = [
+  { name = "Developer", id = "developer-query", kind = "cli", note = ["make show-balance", "compose exec"], col = "driver" },
+  { name = "Query console", kind = "adapter", role = "adapter", note = ["ShowBalanceConsole", "query slice (CQRS)"], col = "driving adapter" },
+  { name = "Query port", kind = "layer", role = "application", note = ["BalanceFinding,", "read model Balance"], col = "application" },
+  { name = "Query adapter", kind = "adapter", role = "adapter", note = ["DatabaseBalanceFinding", "implements the port"], col = "driven adapter" },
+  { name = "PostgreSQL", id = "postgresql-query", tech = "postgresql", kind = "database", note = ["account.balances", "read only"], col = "driven" },
+]
+links = [
+  { from = "developer-query", to = "Query console" },
+  { from = "Query console", to = "Query port", port = "read" },
+  { from = "Query port", to = "Query adapter", transport = "driven" },
+  { from = "Query adapter", to = "postgresql-query", transport = "driven" },
+]

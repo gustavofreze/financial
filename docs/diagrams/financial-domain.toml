@@ -1,0 +1,64 @@
+# financial domain: the financial domain, its accounting subdomain, and the two bounded contexts (bookkeeping and
+# account), each with its aggregate, joined by the TransactionRegistered event.
+# Build: python3 ~/.claude/skills/arch-diagrams/scripts/build.py docs/diagrams/financial-domain.toml
+
+[diagram]
+name = "financial-domain"
+layout = "context"
+theme = "default"
+title = "Financial domain"
+eyebrow = "financial · domain"
+description = """The financial domain and its accounting subdomain, split in two bounded contexts: bookkeeping records \
+each financial transaction on the event-sourced Transaction aggregate and publishes TransactionRegistered, and \
+account keeps the balance of each account on the AccountBalance aggregate."""
+
+[[containers]]
+name = "Financial"
+style = "boundary"
+subtitle = "Domain"
+rows = [0, 0]
+cols = [0, 1]
+
+[[containers]]
+name = "Accounting"
+style = "boundary"
+subtitle = "Subdomain: recording the financial transactions"
+rows = [0, 0]
+cols = [0, 1]
+
+[[containers]]
+name = "bookkeeping"
+style = "focal"
+kind = "service"
+subtitle = "Records each financial transaction"
+rows = [0, 0]
+cols = [0, 0]
+
+[[containers]]
+name = "account"
+style = "focal"
+kind = "service"
+subtitle = "Keeps the balance of each account"
+rows = [0, 0]
+cols = [1, 1]
+
+[[cards]]
+name = "Transaction"
+note = "Aggregate, event sourced"
+row = 0
+col = 0
+
+[[cards]]
+name = "AccountBalance"
+note = "Aggregate, debit and credit"
+row = 0
+col = 1
+
+[[links]]
+from = "bookkeeping"
+to = "account"
+label = "TransactionRegistered"
+transport = "async"
+
+[legend]
+items = [["boundary", "Domain and subdomain"], ["focal", "Bounded context"], ["async", "Event, delivered at least once"]]

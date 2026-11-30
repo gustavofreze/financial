@@ -1,0 +1,149 @@
+# financial infrastructure: the compose services and what each one calls. The app container runs the platform process
+# and the console use cases; PostgreSQL holds the schemas and the write-ahead log that Debezium (Kafka Connect) reads.
+# Build: python3 ~/.claude/skills/arch-diagrams/scripts/build.py docs/diagrams/financial-infrastructure.toml
+
+[diagram]
+name = "financial-infrastructure"
+layout = "context"
+theme = "default"
+title = "Financial infrastructure"
+eyebrow = "financial · infrastructure"
+description = """The compose services of the financial application: the app container runs the platform (topics, \
+connector registration, Kafka Streams) and the console use cases over JDBC on PostgreSQL; Flyway migrates the schemas \
+once; Debezium on Kafka Connect decodes the write-ahead log into Kafka, with Avro schemas in the Schema Registry."""
+
+[[containers]]
+name = "app"
+style = "focal"
+kind = "container"
+subtitle = "Debian slim, jlink Java 27, no port"
+rows = [0, 3]
+cols = [1, 1]
+
+[[containers]]
+name = "postgresql"
+tech = "postgresql"
+style = "focal"
+kind = "database"
+subtitle = "postgres:18.7, wal_level=logical"
+rows = [4, 5]
+cols = [1, 1]
+
+[[cards]]
+name = "Developer"
+kind = "cli"
+note = ["make, compose exec"]
+row = 3
+col = 0
+
+[[cards]]
+name = "Flyway"
+tech = "flyway"
+kind = "job"
+note = ["financial-migrate,", "runs once"]
+row = 4
+col = 0
+
+[[cards]]
+name = "Platform"
+kind = "service"
+note = ["Topics, connector,", "Kafka Streams policies"]
+rows = [0, 2]
+col = 1
+
+[[cards]]
+name = "Console"
+kind = "cli"
+note = ["The use cases,", "run by compose exec"]
+row = 3
+col = 1
+
+[[cards]]
+name = "Schemas"
+kind = "database"
+note = ["bookkeeping, account,", "system"]
+row = 4
+col = 1
+
+[[cards]]
+name = "Write-ahead log"
+kind = "log"
+note = ["dbz_publication,", "pgoutput"]
+row = 5
+col = 1
+
+[[cards]]
+name = "Schema Registry"
+tech = "schema registry"
+kind = "service"
+note = ["Avro schemas,", "port 8081"]
+row = 0
+col = 2
+
+[[cards]]
+name = "Kafka"
+tech = "kafka"
+kind = "broker"
+note = ["KRaft broker,", "ports 9000, 9001"]
+row = 1
+col = 2
+
+[[cards]]
+name = "Kafka Connect"
+tech = "kafka connect"
+kind = "container"
+note = ["Debezium,", "port 8083"]
+row = 2
+col = 2
+
+[[links]]
+from = "Platform"
+to = "Schema Registry"
+label = "Avro schemas"
+
+[[links]]
+from = "Kafka"
+to = "Platform"
+label = "Consumes"
+transport = "async"
+
+[[links]]
+from = "Platform"
+to = "Kafka Connect"
+label = "Registers connector"
+
+[[links]]
+from = "Kafka Connect"
+to = "Kafka"
+label = "Publishes"
+transport = "async"
+
+[[links]]
+from = "Kafka Connect"
+to = "Schema Registry"
+label = "Registers schemas"
+
+[[links]]
+from = "Developer"
+to = "Console"
+label = "compose exec"
+
+[[links]]
+from = "app"
+to = "postgresql"
+label = "JDBC"
+
+[[links]]
+from = "Flyway"
+to = "Schemas"
+label = "Migrates"
+
+[[links]]
+from = "Write-ahead log"
+to = "Kafka Connect"
+label = "Logical decoding"
+transport = "async"
+
+[legend]
+items = [["focal", "Container with its parts"], ["card", "Container or job"], ["req", "Call"],
+         ["async", "Data streamed"]]

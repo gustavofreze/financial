@@ -1,0 +1,47 @@
+# financial, bookkeeping architecture (ports and adapters, hexagonal style): the developer and the console adapter on
+# the driving side, the bookkeeping hexagon with its application and domain layers, the driven adapters and their
+# infrastructure on the driven side, and, under them, the publication of the event store by Debezium (Kafka Connect)
+# to Kafka and account.
+# Build: python3 ~/.claude/skills/arch-diagrams/scripts/build.py docs/diagrams/financial-architecture-bookkeeping.toml
+
+[diagram]
+name = "financial-architecture-bookkeeping"
+layout = "hexagonal"
+theme = "default"
+title = "Bookkeeping architecture"
+eyebrow = "financial · bookkeeping architecture"
+description = """The bookkeeping bounded context as ports and adapters: a developer drives the \
+RegisterFinancialTransaction console through the application's inbound port; the application appends the events of \
+the Transaction aggregate to the event store in PostgreSQL and logs a notice through its outbound ports; outside the \
+application, Debezium on Kafka Connect reads the event store's write-ahead log and publishes TransactionRegistered to \
+Kafka, where account consumes it."""
+
+[hexagon]
+name = "bookkeeping"
+application = ["Commands, handlers, ports"]
+domain = ["Transaction,", "TransactionRegistered"]
+
+[[driving]]
+driver = { name = "Developer", kind = "cli", note = ["make register-", "financial-transaction"] }
+adapter = { name = "Console adapter", kind = "adapter", note = ["RegisterFinancialTransaction", "console command"] }
+
+[[driven]]
+adapter = { name = "Notices", kind = "adapter", note = ["LoggedRegistrationNotices", "RegistrationNotices port"] }
+infrastructure = { name = "Logger", kind = "log", note = ["Slf4j", "stdout"] }
+
+[[driven]]
+adapter = { name = "Event store", kind = "adapter", note = ["EventStoreTransactions", "Transactions port"] }
+infrastructure = { name = "PostgreSQL", tech = "postgresql", kind = "database", note = ["bookkeeping.", "transactions"] }
+
+[[section]]
+name = "cdc"
+cards = [
+  { name = "account", kind = "service", note = ["AdjustBalancePolicy", "Kafka Streams"], col = "driving adapter" },
+  { name = "Kafka", tech = "kafka", kind = "broker", note = ["transaction-registered", "Avro"], col = "application" },
+  { name = "Kafka Connect", tech = "kafka connect", kind = "container", note = ["Debezium,", "reads the WAL"], col = "driven" },
+]
+links = [
+  { from = "PostgreSQL", to = "Kafka Connect", label = "WAL", transport = "async" },
+  { from = "Kafka Connect", to = "Kafka", label = "Publishes", transport = "async" },
+  { from = "Kafka", to = "account", transport = "async" },
+]

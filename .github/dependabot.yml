@@ -3,13 +3,13 @@ version: 2
 multi-ecosystem-groups:
   container-images:
     schedule:
-      interval: daily
+      interval: monthly
 
 updates:
   - package-ecosystem: gradle
     directory: /
     schedule:
-      interval: daily
+      interval: monthly
 
   - package-ecosystem: docker
     directories:
@@ -28,4 +28,4 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: daily
+      interval: monthly

@@ -43,7 +43,7 @@ tech = "postgresql"
 note = ["Event store, balances,", "wal_level=logical"]
 kind = "database"
 write = "Appends event"
-commit = "Commit"
+commit = "Commit done"
 on_event = "Adjusts balances"
 
 [[chain.nodes]]
@@ -58,7 +58,7 @@ name = "Kafka"
 tech = "kafka"
 note = ["transaction-registered,", "Avro"]
 kind = "broker"
-hop = "Publishes"
+hop = "Publishes event"
 
 [[deliveries]]
 to = "financial"

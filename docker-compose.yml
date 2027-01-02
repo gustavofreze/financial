@@ -20,7 +20,7 @@ services:
         condition: service_completed_successfully
 
   financial-migrate:
-    image: flyway/flyway:13.13.0-alpine
+    image: flyway/flyway:13.15.0-alpine
     hostname: financial-migrate
     container_name: financial-migrate
     command: [ "-connectRetries=60", "migrate" ]

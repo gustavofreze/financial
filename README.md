@@ -270,7 +270,7 @@ make show-outdated
 | Container           | Image                                               | Host port      | Purpose                                          |
 |:--------------------|:----------------------------------------------------|:---------------|:-------------------------------------------------|
 | `app`               | `debian:13.8-slim` with a jlink Java 27 runtime     | none           | The platform and the console                     |
-| `financial-migrate` | `flyway/flyway:13.13.0-alpine`                      | none           | Runs the migrations once, then exits             |
+| `financial-migrate` | `flyway/flyway:13.15.0-alpine`                      | none           | Runs the migrations once, then exits             |
 | `postgresql`        | `postgres:19.0`                                     | `5432`         | PostgreSQL with logical decoding for Debezium    |
 | `broker`            | `confluentinc/cp-kafka:8.4.1`                       | `9000`, `9001` | Kafka in KRaft mode, internal and host listeners |
 | `schema-registry`   | `confluentinc/cp-schema-registry:8.4.1`             | `8081`         | Confluent Schema Registry                        |

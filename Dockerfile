@@ -1,4 +1,4 @@
-FROM gradle:9.9.2-jdk27 AS build
+FROM gradle:9.9.4-jdk27 AS build
 
 RUN jlink \
     --add-modules java.base,java.desktop,java.management,java.naming,java.net.http,java.security.jgss,java.security.sasl,java.sql,jdk.jfr,jdk.net,jdk.unsupported \

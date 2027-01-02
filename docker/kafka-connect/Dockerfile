@@ -11,6 +11,6 @@ RUN wget -qO /tmp/debezium-connector-postgres.tar.gz "https://repo1.maven.org/ma
     && tar -xzf /tmp/debezium-connector-postgres.tar.gz -C /tmp \
     && rm /tmp/debezium-connector-postgres.tar.gz
 
-FROM confluentinc/cp-kafka-connect:8.4.1
+FROM confluentinc/cp-kafka-connect:8.4.2
 
 COPY --from=plugin /tmp/debezium-connector-postgres /usr/share/java/debezium-connector-postgres
